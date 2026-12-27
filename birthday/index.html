@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Birthday surprise box</title>
-<meta name="claude:search" content="An interactive happy birthday card. Tap a wrapped gift box and it opens into a pink cake while a music-box Happy Birthday song plays, with sing-along lyrics, candles that light up line by line, balloons and confetti. Then blow out the candles to make a wish. Also: birthday e-card, singing birthday greeting.">
+<meta name="claude:search" content="An interactive happy birthday card. Tap a wrapped gift box and it opens into a pink cake while a music-box Happy Birthday song plays, with sing-along lyrics, candles that light up line by line, balloons and confetti. Photo cards flip open one by one, then the lights dim and one tap blows out every candle at once. Also: birthday e-card, singing birthday greeting.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Nunito:wght@600;800&display=swap">
 <style>
 /* One party palette in both themes, on purpose. */
@@ -13,9 +13,13 @@
 html,body{height:100%}
 body{margin:0;background:var(--wall);color:var(--ink);font:600 17px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow:hidden}
 main{position:relative;height:100%;min-height:480px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(var(--wall),var(--wall2) 72%);overflow:hidden;isolation:isolate}
-main::after{content:"";position:absolute;inset:auto 0 0;height:23%;background:linear-gradient(var(--table),var(--table2));border-top:6px solid #d62a68;z-index:-1}
+main::before{content:"";position:absolute;left:50%;top:58%;width:220vmax;height:220vmax;margin:-110vmax;border-radius:50%;background:repeating-conic-gradient(#fff6ec55 0 9deg,#fff6ec00 9deg 20deg);z-index:-3;animation:turn 90s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+main::after{content:"";position:absolute;inset:auto 0 0;height:23%;background:linear-gradient(var(--table),var(--table2));z-index:-2}
+#lace{position:absolute;left:0;right:0;bottom:23%;height:20px;margin-bottom:-14px;background:radial-gradient(circle at 50% 0,var(--cream) 0 13px,#fff6ec00 14px) 50% 0/28px 20px repeat-x;z-index:-1}
 #flags{position:absolute;inset:0 0 auto;width:100%;height:74px;z-index:-1}
-header{padding:82px 16px 0;text-align:center;min-height:212px}
+header{padding:82px 16px 0;text-align:center;min-height:184px;z-index:3;transition:color .8s}
+footer{z-index:3}
 h1{margin:0;font:400 clamp(40px,8.5vw,64px)/1.05 "Grand Hotel","Brush Script MT",cursive;overflow-wrap:anywhere;text-wrap:balance}
 p{margin:8px auto 0;max-width:34ch}
 h1 span{opacity:.32;transition:opacity .12s}
@@ -25,15 +29,43 @@ footer{padding:12px 16px max(20px,env(safe-area-inset-bottom,0px));display:flex;
 button{font:800 18px/1 Nunito,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--butter);border:0;border-radius:999px;min-height:52px;padding:0 30px;cursor:pointer;box-shadow:0 5px 0 #d99c1c}
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #d99c1c}
 button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:6;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* balloons */
 #balloons{position:absolute;inset:0;pointer-events:none}
-.b{position:absolute;bottom:20%;width:clamp(54px,11vw,104px);z-index:-1}
+.b{position:absolute;bottom:20%;width:clamp(50px,9vw,92px);z-index:-1}
 .b svg{display:block;width:100%;overflow:visible;animation:sway 5s ease-in-out infinite alternate}
-.party .b{animation:rise 9s cubic-bezier(.4,0,.7,1) both}
+.party .b{animation:rise 10s cubic-bezier(.4,0,.7,1) both}
 @keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @keyframes rise{55%{transform:translateY(-120vh)}55.01%{transform:translateY(70vh)}to{transform:none}}
+
+/* string lights */
+.bulb{animation:twinkle 1.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+
+/* lights-out for the wish: a dark room with a warm hole around the candles */
+#dim{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(circle at var(--cx,50%) var(--cy,50%),#ffb84d30 0,#7a123f66 calc(var(--cr,120px)*.9),#35051fdd calc(var(--cr,120px)*2.3))}
+.wish #dim{opacity:1}
+.wish header{color:var(--cream)}
+.done #dim{transition-duration:.35s}
+
+/* photo cards */
+.ph{position:absolute;left:0;top:0;width:var(--w);aspect-ratio:1/1.31;padding:0;min-height:0;background:none;box-shadow:none;border-radius:4px;perspective:900px;opacity:0;transition:transform .65s cubic-bezier(.3,1.3,.5,1),opacity .4s;z-index:1}
+.ph:active{box-shadow:none}
+.ready .ph{opacity:1}
+.ph:not(.show){pointer-events:none}
+.ph.big{z-index:5}
+.in,.front,.back{position:absolute;inset:0;border-radius:calc(var(--w)*.02)}
+.in{transform-style:preserve-3d;transform:rotateY(180deg);transition:transform .6s;box-shadow:0 6px 16px #4d0a2955}
+.show .in{transform:none}
+.front,.back{backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--cream)}
+.back{transform:rotateY(180deg);background:var(--c);border:calc(var(--w)*.035) solid var(--cream)}
+.back svg{position:absolute;inset:22%;width:56%;height:56%}
+.front img{position:absolute;left:5%;top:3.8%;width:90%;height:85.9%;object-fit:cover}
+/* party tint only at the edges, so faces stay as they are */
+.front::after{content:"";position:absolute;left:5%;top:3.8%;width:90%;height:85.9%;background:radial-gradient(ellipse at 50% 45%,#ff6f9c00 58%,#ff6f9c66 100%)}
+.front svg{position:absolute;right:3%;bottom:1%;width:22%;height:auto}
+.in::after{content:"";position:absolute;left:36%;top:-3.5%;width:28%;height:7%;background:var(--butter);opacity:.9;transform:rotate(-3deg)}
 
 /* box and cake */
 #stage g{transform-box:fill-box}
@@ -58,14 +90,20 @@ button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
 .smoke{opacity:0}
 .out .smoke{animation:puff 1.6s ease-out}
 @keyframes puff{from{opacity:.9;transform:none}to{opacity:0;transform:translateY(-50px)}}
-.wish .candle{cursor:pointer}
-@media(max-height:620px){header{padding-top:58px;min-height:160px}#flags{height:52px}h1{font-size:40px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.open #lid{display:none}}
+.wish #candles{cursor:pointer}
+#candles:focus{outline:none}
+#candles:focus-visible .halo{stroke:var(--cream);stroke-width:3}
+.blow .flame path{animation:lean .5s ease-in both}
+@keyframes lean{to{transform:skewX(-38deg) scale(.8,.62)}}
+@media(max-width:759px){#stage{align-self:end;height:min(100%,44vh)}}
+@media(max-height:620px){header{padding-top:58px;min-height:140px}#flags{height:52px}h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.open #lid{display:none}.bulb{opacity:1}}
 </style>
 </head>
 <body>
 <main id="card">
   <svg id="flags" aria-hidden="true"></svg>
+  <div id="lace" aria-hidden="true"></div>
   <div id="balloons" aria-hidden="true"></div>
   <header>
     <h1 id="title" aria-live="polite">For you, my dear</h1>
@@ -123,6 +161,8 @@ button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
       </g>
     </g>
   </svg>
+  <div id="photos"></div>
+  <div id="dim" aria-hidden="true"></div>
   <footer><button id="go" type="button">Open the box</button></footer>
   <canvas id="fx" aria-hidden="true"></canvas>
 </main>
@@ -131,6 +171,8 @@ button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
 {
 // Who it is for: add #Name to the end of the link, or type a name here.
 const DEFAULT_NAME = '';
+// Photos shown during the song, in order (4:5 crops). A missing file is simply skipped.
+const PHOTOS = [1, 2, 3, 4, 5, 6].map(n => `photos/${n}.jpg`);
 
 const $ = id => document.getElementById(id);
 const card = $('card'), title = $('title'), sub = $('sub'), go = $('go'), box = $('box');
@@ -179,7 +221,8 @@ $('candles').innerHTML = [146, 182, 218, 254].map((x, i) => {
     <rect x="${x - 18}" y="${y - 108}" width="36" height="112" fill="transparent"/>
   </g>`;
 }).join('');
-const candles = [...document.querySelectorAll('.candle')];
+const wick = $('candles'), candles = [...document.querySelectorAll('.candle')];
+let state = 'box';
 
 $('balloons').innerHTML = [[2, 24, 0, '#e01f5e'], [15, 8, .5, '#ffd955'], [76, 7, .3, '#3aa6b9'], [87, 26, .8, '#ff6f9c']]
   .map(([l, up, d, c]) => `<div class="b" style="left:${l}%;margin-bottom:${up}vh;animation-delay:${d}s"><svg viewBox="0 0 100 230" style="animation-delay:-${d * 5}s">
@@ -194,23 +237,69 @@ const flags = () => {
   el.innerHTML = Array.from({length: n}, (_, i) => {
     const a = i * w + 4, b = a + w - 8, m = (a + b) / 2;
     return `<path d="M${a} ${y(a)}L${b} ${y(b)}L${m} ${y(m) + H * .58}Z" fill="${COLORS[i % 5]}"/>`;
-  }).join('') + `<path d="M0 6Q${W / 2} ${6 + H * .6} ${W} 6" fill="none" stroke="#4d0a29" stroke-width="3"/>`;
+  }).join('') + `<path d="M0 6Q${W / 2} ${6 + H * .6} ${W} 6" fill="none" stroke="#4d0a29" stroke-width="3"/>` + Array.from({length: n - 1}, (_, i) => {
+    const x = (i + 1) * w;
+    return `<g class="bulb" style="animation-delay:-${i * .7}s"><circle cx="${x}" cy="${y(x) + 9}" r="13" fill="#fff3b0" opacity=".55"/><circle cx="${x}" cy="${y(x) + 9}" r="5.5" fill="#fffbe0"/></g>`;
+  }).join('');
 };
+
+/* ---------- photo cards ---------- */
+const HEART = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13Z" fill="${c}"/></svg>`;
+$('photos').innerHTML = PHOTOS.map((src, i) => `<button type="button" class="ph" tabindex="-1" aria-label="See photo ${i + 1} bigger" style="--c:${['#e01f5e', '#ffd955', '#3aa6b9'][i % 3]}"><span class="in"><span class="back">${HEART('#fff6ec')}</span><span class="front"><img src="${src}" alt="Birthday photo ${i + 1}">${HEART('#e01f5e')}</span></span></button>`).join('');
+let cards = [...document.querySelectorAll('.ph')], big = null;
+const TILT = [-7, 5, -4, 6, -5, 7];
+const place = () => {
+  const W = card.clientWidth, H = card.clientHeight, n = cards.length;
+  const m = card.getBoundingClientRect(), s = $('stage').getBoundingClientRect();
+  const k = Math.min(s.width, s.height) / 400, cakeTop = s.bottom - m.top - 400 * k, headEnd = document.querySelector('header').offsetHeight;
+  // glow hole for the lights-out moment
+  card.style.setProperty('--cx', W / 2 + 'px'); card.style.setProperty('--cy', cakeTop + 95 * k + 'px'); card.style.setProperty('--cr', 110 * k + 'px');
+  const R = 1.31, bigW = Math.min(W * .74, (H - 84 - headEnd * .78) / R, 380), by = headEnd * .8 + (H - 90 - headEnd * .8) / 2;
+  // beside the cake, or in rows above it: whichever gives bigger photos
+  const side = W / 2 - 190 * k, sh = H - 150, sw = Math.min(side * .47, sh * .37 / R);
+  let best = {w: sw, at: i => { const c = i % 3, x = side * [.27, .73, .3][c], y = 74 + sh * [.2, .5, .8][c]; return [i < 3 ? x : W - x, y]; }};
+  const top = $('sub').getBoundingClientRect().bottom - m.top + 14, room = cakeTop + 58 * k - top;
+  for (const rows of [1, 2]) {
+    const per = Math.ceil(n / rows), w = Math.min((W - 24) / per - 12, (room / rows - 12) / R);
+    if (w > best.w) best = {w, at: i => {
+      const row = Math.floor(i / per), step = Math.min((W - 24) / per, w * 1.5);
+      return [W / 2 + (i % per - (per - 1) / 2) * step, top + room / rows * (row + .5)];
+    }};
+  }
+  cards.forEach((c, i) => {
+    const [x, y] = c === big ? [W / 2, by] : best.at(i), z = c === big ? 1 : best.w / bigW;
+    c.style.setProperty('--w', bigW + 'px');
+    c.style.transform = `translate(${x - bigW / 2}px,${y - bigW * R / 2}px) rotate(${c === big ? -2 : TILT[i % 6]}deg) scale(${z})`;
+  });
+};
+const spotlight = c => {
+  big?.classList.remove('big'); big = c || null;
+  if (big) { big.classList.add('big', 'show'); }
+  place();
+};
+cards.forEach(c => {
+  c.addEventListener('click', () => { if (state !== 'song') spotlight(big === c ? null : c); });
+  const img = c.querySelector('img'), drop = () => { cards = cards.filter(x => x !== c); c.remove(); place(); };
+  img.addEventListener('error', drop);
+  if (img.complete && !img.naturalWidth) drop();
+});
 
 /* ---------- confetti ---------- */
 const cv = $('fx'), g = cv.getContext('2d');
 let bits = [], raining = false;
 const size = () => { const k = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * k; cv.height = cv.clientHeight * k; g.setTransform(k, 0, 0, k, 0, 0); };
-const confetti = n => {
+const confetti = (n, fx, fy) => {
   if (calm.matches) return;
   const W = cv.clientWidth, H = cv.clientHeight;
-  for (let i = 0; i < n; i++) bits.push({x: W / 2, y: H * .55, vx: (Math.random() - .5) * W * 1.5, vy: -H * (.5 + Math.random() * .95), r: Math.random() * 6, s: 5 + Math.random() * 7, c: COLORS[i % 5]});
+  if (fx) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, v = 120 + Math.random() * 150; bits.push({x: W * fx, y: H * fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: 0, s: 3 + Math.random() * 4, c: COLORS[i % 5], life: 1.3}); }
+  else   for (let i = 0; i < n; i++) bits.push({x: W / 2, y: H * .55, vx: (Math.random() - .5) * W * 1.5, vy: -H * (.5 + Math.random() * .95), r: Math.random() * 6, s: 5 + Math.random() * 7, c: COLORS[i % 5]});
   if (!raining) { raining = true; let last = performance.now(); requestAnimationFrame(function step(now) {
     const dt = Math.min(.04, (now - last) / 1000); last = now;
     g.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
-    bits = bits.filter(p => p.y < cv.clientHeight + 20);
+    bits = bits.filter(p => p.y < cv.clientHeight + 20 && !(p.life <= 0));
     for (const p of bits) {
       p.vy += cv.clientHeight * 1.1 * dt; p.vy = Math.min(p.vy, 260); p.vx *= 1 - 1.3 * dt;
+      if (p.life) { p.life -= dt; p.vy -= cv.clientHeight * .9 * dt; }
       p.x += p.vx * dt; p.y += p.vy * dt; p.r += 5 * dt;
       g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.r * 1.7)); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); g.restore();
     }
@@ -256,16 +345,43 @@ const tone = (midi, at, len, vol, parts) => {
   }
 };
 const BELL = [[1, 1, 1], [2, .35, .7], [4, .16, .35], [6.3, .05, .15]], SOFT = [[1, 1, 1], [2, .25, .6]];
-const puffSound = () => {
-  if (!ac || muted) return;
-  const b = ac.createBuffer(1, ac.sampleRate * .35, ac.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+// Filtered noise: the building block for breath, fizz, matches and claps.
+let hiss;
+const noise = (at, len, vol, type, f0, f1, q = 1, attack = .01) => {
+  if (!hiss) {
+    hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = hiss.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
-  f.type = 'lowpass'; f.frequency.value = 900; v.gain.value = .5; s.buffer = b; s.connect(f).connect(v).connect(out); s.start();
+  s.buffer = hiss; s.loop = true; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + len);
+  v.gain.setValueAtTime(.0001, at); v.gain.exponentialRampToValueAtTime(vol, at + attack); v.gain.exponentialRampToValueAtTime(.0001, at + len);
+  s.connect(f).connect(v).connect(out); s.start(at, Math.random()); s.stop(at + len + .02);
+};
+const matchSound = () => { if (ac) { const t = ac.currentTime; noise(t, .45, .16, 'bandpass', 5200, 1400, .8, .03); tone(96, t + .05, .7, .05, BELL); } };
+let crackle = 0;
+const crackling = on => {
+  clearInterval(crackle);
+  if (on && ac) crackle = setInterval(() => { for (let i = 0; i < 3; i++) noise(ac.currentTime + Math.random() * .3, .025, .03 + Math.random() * .05, 'bandpass', 2600 + Math.random() * 2500, 1800, 3, .002); }, 320);
+};
+const blowSound = () => {
+  if (!ac) return;
+  const t = ac.currentTime;
+  noise(t, .85, .55, 'bandpass', 500, 1500, .7, .28);      // breath
+  noise(t, .7, .16, 'highpass', 2500, 4500, .5, .25);      // airy edge
+  noise(t + .5, .32, .8, 'lowpass', 420, 70, .8, .015);    // flames go "poof"
+  noise(t + .62, 1.1, .07, 'highpass', 5000, 8000, .5, .04); // wick sizzle
+};
+const cheerSound = () => {
+  if (!ac) return;
+  const t = ac.currentTime + .25;
+  [65, 69, 72, 77, 81, 84].forEach((m, i) => tone(m + 12, t + i * .08, 1.6, .17, BELL));
+  for (let p = 0; p < 6; p++) for (let i = 0; i < 13; i++) noise(t + .25 + p * .03 + i * (.17 + p * .011) + Math.random() * .03, .06, .2 * (1 - i / 15), 'bandpass', 1100 + p * 180, 900, 1.2, .002); // clapping
+  for (const d of [0, .55, 1.1]) noise(t + d, .16, .5, 'bandpass', 1500, 160, .8, .003); // party poppers
 };
 
 /* ---------- the show ---------- */
-let state = 'box';
 const greet = () => {
   const n = getName();
   if (state === 'box') title.textContent = n ? `For you, ${n}` : 'For you, my dear';
@@ -278,9 +394,10 @@ const showLine = i => {
 const play = () => {
   if (state === 'song') return;
   state = 'song'; audio(); muted = false;
-  card.classList.add('open'); card.classList.remove('wish', 'party');
+  card.classList.add('open'); card.classList.remove('wish', 'party', 'done', 'blow');
+  crackling(false); spotlight(null); cards.forEach(c => { c.classList.remove('show'); c.tabIndex = -1; });
   box.setAttribute('tabindex', '-1'); box.setAttribute('aria-hidden', 'true');
-  candles.forEach(c => { c.classList.remove('lit', 'out'); c.removeAttribute('role'); c.removeAttribute('tabindex'); });
+  candles.forEach(c => c.classList.remove('lit', 'out'));
   title.textContent = getName() ? `For you, ${getName()}` : 'For you, my dear';
   sub.textContent = 'Sing along!'; go.textContent = 'Mute the song';
   confetti(70);
@@ -300,7 +417,7 @@ const play = () => {
         }
         beat += len;
       });
-      if (!p) cues.push([beat - 2, () => candles[li].classList.add('lit')]);
+      if (!p) cues.push([beat - 2, () => { candles[li].classList.add('lit'); matchSound(); }]);
     });
     if (ac) for (const [b, bass, ch, short] of CHORDS) {
       const at = t0 + (p * PASS + b) * BEAT;
@@ -309,7 +426,10 @@ const play = () => {
     }
     if (p) cues.push([PASS, () => { card.classList.add('party'); confetti(90); }]);
   }
-  cues.push([PASS * 2 + .4, finish]);
+  // second time through, each photo gets its moment
+  cards.forEach((c, i) => cues.push([PASS + (PASS - 1) * i / cards.length, () => spotlight(c)]));
+  cues.push([PASS * 2 - .8, () => spotlight(null)]);
+  cues.push([PASS * 2 + .6, finish]);
   cues.sort((a, b) => a[0] - b[0]);
 
   cancelAnimationFrame(frame);
@@ -329,17 +449,24 @@ const finish = () => {
   state = 'wish'; card.classList.add('wish'); greet();
   if (ac) out.gain.setValueAtTime(.8, ac.currentTime);
   muted = false;
-  sub.textContent = 'Make a wish, then tap each candle.'; go.textContent = 'Blow them all out';
-  candles.forEach((c, i) => { c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0'); c.setAttribute('aria-label', `Blow out candle ${i + 1}`); });
-  confetti(140);
+  sub.textContent = 'Close your eyes, make a wish, then blow!'; go.textContent = 'Blow out the candles';
+  wick.setAttribute('role', 'button'); wick.setAttribute('tabindex', '0'); wick.setAttribute('aria-label', 'Blow out the candles');
+  cards.forEach(c => { c.tabIndex = 0; });
+  crackling(true);
 };
-const blow = c => {
-  if (state !== 'wish' || !c.classList.contains('lit')) return;
-  c.classList.remove('lit'); c.classList.add('out'); puffSound();
-  if (candles.some(x => x.classList.contains('lit'))) return;
-  state = 'done'; card.classList.remove('wish'); sub.textContent = 'Wish made. I hope it comes true!'; go.textContent = 'Play it again';
-  if (ac) [65, 69, 72, 77].forEach((m, i) => tone(m + 12, ac.currentTime + .25 + i * .09, 1.4, .2, BELL));
-  confetti(200);
+// One breath: the flames lean over together, then all go out at the same moment.
+const blow = () => {
+  if (state !== 'wish') return;
+  state = 'done'; crackling(false); blowSound(); spotlight(null);
+  card.classList.add('blow');
+  wick.removeAttribute('role'); wick.removeAttribute('tabindex');
+  setTimeout(() => { card.classList.remove('blow'); candles.forEach(c => { c.classList.remove('lit'); c.classList.add('out'); }); }, 520);
+  setTimeout(() => {
+    card.classList.add('done'); card.classList.remove('wish');
+    greet(); sub.textContent = 'Wish made. I hope it comes true!'; go.textContent = 'Play it again';
+    cheerSound(); confetti(200);
+    [[.22, .3], [.78, .26], [.5, .2]].forEach(([x, y], i) => setTimeout(confetti, 250 + i * 550, 60, x, y));
+  }, 1500);
 };
 
 go.addEventListener('click', () => {
@@ -347,18 +474,19 @@ go.addEventListener('click', () => {
     muted = !muted;
     if (ac) out.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .03);
     go.textContent = muted ? 'Unmute the song' : 'Mute the song';
-  } else if (state === 'wish') candles.forEach((c, i) => setTimeout(blow, i * 130, c));
-  else play();
+  } else if (state === 'wish') blow();
+  else if (state === 'box' || card.classList.contains('done')) play();
 });
 const press = f => e => { if (e.type === 'click' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
 for (const t of ['click', 'keydown']) {
   box.addEventListener(t, press(() => { if (state === 'box') { play(); go.focus({preventScroll: true}); } }));
-  candles.forEach(c => c.addEventListener(t, press(() => blow(c))));
+  wick.addEventListener(t, press(blow));
 }
 addEventListener('hashchange', greet);
-const fit = new ResizeObserver(() => { flags(); size(); });
-fit.observe(card);
+const fit = new ResizeObserver(() => { flags(); size(); place(); });
+fit.observe(card); fit.observe(document.querySelector('header'));
 greet();
+setTimeout(() => card.classList.add('ready'), 120);
 }
 </script>
 </body>
