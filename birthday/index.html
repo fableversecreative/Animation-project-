@@ -484,7 +484,8 @@ const cheerSound = () => {
 const greet = () => {
   const n = getName();
   if (state === 'box') title.textContent = n ? `For you, ${n}` : 'For you, my dear';
-  if (state === 'wish' || state === 'done') title.textContent = n ? `Happy birthday, ${n}!` : 'Happy birthday, my dear!';
+  const last = WISH.endName || n;
+  if (state === 'wish' || state === 'done') title.textContent = last ? `Happy birthday, ${last}!` : 'Happy birthday, my dear!';
 };
 const showLine = i => {
   title.replaceChildren(...words(i).map(w => Object.assign(document.createElement('span'), {textContent: w})));
