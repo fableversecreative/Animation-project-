@@ -22,7 +22,7 @@ header{padding:82px 16px 0;text-align:center;min-height:184px;z-index:3;transiti
 footer{z-index:3}
 h1{margin:0;font:400 clamp(40px,8.5vw,64px)/1.05 "Grand Hotel","Brush Script MT",cursive;overflow-wrap:anywhere;text-wrap:balance}
 header{text-shadow:0 0 6px #ffd9e3,0 0 14px #ffd9e3,0 0 22px #ffd9e3}
-p{margin:8px auto 0;max-width:40ch}
+p{margin:8px auto 0;max-width:34ch}
 h1 span{opacity:.32;transition:opacity .12s}
 h1 span.on{opacity:1}
 #stage{display:block;min-height:0;width:100%;height:100%;overflow:visible}
@@ -313,7 +313,7 @@ const decor = () => {
 };
 
 /* ---------- photo cards ---------- */
-const CAPTIONS = WISH.captions || ['Sweet smile', 'Sunny day', 'In bloom', 'Boss mode', 'With love', 'Happy days'];
+const CAPTIONS = ['Sweet smile', 'Sunny day', 'In bloom', 'Boss mode', 'With love', 'Happy days'];
 const TRIM = [['#ff6f9c', '#e01f5e', '#8f0b3d'], ['#3aa6b9', '#ff6f9c', '#a30d45'], ['#ffd955', '#e01f5e', '#8f0b3d'], ['#e01f5e', '#ffd955', '#c98a1a'], ['#c78be0', '#ff6f9c', '#a30d45'], ['#ff8db0', '#3aa6b9', '#1f6f7e']];
 const frameArt = i => {
   const [c, bow, dark] = TRIM[i % 6]; let o = '<rect x="6" y="12" width="194" height="256" rx="10" fill="#4d0a29" opacity=".22"/>', e = '';
@@ -469,14 +469,14 @@ const clip = (name, vol = 1, wait = 0, loop = false) => {
   s.buffer = clips[name]; s.loop = loop; v.gain.value = vol; s.connect(v).connect(dry); s.start(t);
   return {stop: () => { v.gain.setTargetAtTime(0, ac.currentTime, .08); s.stop(ac.currentTime + .5); }};
 };
-const matchSound = () => { clip('match', .22) || (ac && tone(89, ac.currentTime, .8, .06, BELL)); };
+const matchSound = () => { clip('match', .16) || (ac && tone(89, ac.currentTime, .8, .06, BELL)); };
 let fire = null;
-const crackling = on => { fire?.stop(); fire = on ? clip('fire', .07, 0, true) : null; };
-const popSound = () => { if (!ac) return; clip('pop', .55) || tone(50, ac.currentTime, .12, .4, SOFT); clip('sparkle', .45, .08) || [84, 88, 91].forEach((m, i) => tone(m, ac.currentTime + i * .06, .8, .09, BELL)); };
-const blowSound = () => { clip('blow', 1); };
+const crackling = on => { fire?.stop(); fire = on ? clip('fire', .06, 0, true) : null; };
+const popSound = () => { if (!ac) return; clip('pop', .3) || tone(50, ac.currentTime, .12, .4, SOFT); clip('sparkle', .3, .08) || [84, 88, 91].forEach((m, i) => tone(m, ac.currentTime + i * .06, .8, .09, BELL)); };
+const blowSound = () => { clip('blow', .65); };
 const cheerSound = () => {
   if (!ac) return;
-  clip('cheer', .7, .15); clip('popper', .5); clip('sparkle', .5, .3);
+  clip('cheer', .42, .15); clip('popper', .28); clip('sparkle', .32, .3);
   [65, 69, 72, 77, 81, 84].forEach((m, i) => tone(m + 12, ac.currentTime + .25 + i * .08, 1.6, .13, BELL));
 };
 
@@ -517,6 +517,7 @@ const play = () => {
         }
         beat += len;
       });
+      if (!p) cues.push([beat - 2, () => { candles[li].classList.add('lit'); matchSound(); }]);
     });
     if (ac) for (const [b, bass, ch, short] of CHORDS) {
       const at = t0 + (p * PASS + b) * BEAT;
@@ -524,8 +525,6 @@ const play = () => {
       for (const q of short ? [] : b === 19 ? [1] : [1, 2]) for (const m of ch) tone(m, at + q * BEAT, .5, p ? .09 : .06, SOFT);
     }
   }
-  // one match, then the flame runs along all four candles as soon as the cake is out
-  candles.forEach((c, i) => cues.push([-.7 + i * .4, () => { c.classList.add('lit'); i ? ac && tone(84 + i * 3, ac.currentTime, .6, .05, BELL) : matchSound(); }]));
   // from the second time through, balloons float up and pop into photos
   cards.forEach((c, i) => {
     const b = PASS + 1 + i * (PASS * 2 - 2) / cards.length;
@@ -552,7 +551,7 @@ const finish = () => {
   state = 'wish'; card.classList.add('wish'); greet();
   if (ac) { out.gain.setValueAtTime(.8, ac.currentTime); dry.gain.setValueAtTime(1, ac.currentTime); }
   muted = false;
-  sub.textContent = 'Close your eyes, make a wish, then blow!'; go.textContent = 'Blow out the candles'; place();
+  sub.textContent = 'Close your eyes, make a wish, then blow!'; go.textContent = 'Blow out the candles';
   wick.setAttribute('role', 'button'); wick.setAttribute('tabindex', '0'); wick.setAttribute('aria-label', 'Blow out the candles');
   cards.forEach(c => { c.tabIndex = 0; });
   crackling(true);
@@ -567,7 +566,7 @@ const blow = () => {
   setTimeout(() => { card.classList.remove('blow'); candles.forEach(c => { c.classList.remove('lit'); c.classList.add('out'); }); }, 700);
   setTimeout(() => {
     card.classList.add('done'); card.classList.remove('wish');
-    greet(); sub.textContent = WISH.end || 'Wish made. I hope it comes true!'; go.textContent = 'Play it again'; place();
+    greet(); sub.textContent = WISH.end || 'Wish made. I hope it comes true!'; go.textContent = 'Play it again';
     cheerSound(); confetti(200);
     [[.22, .3], [.78, .26], [.5, .2]].forEach(([x, y], i) => setTimeout(confetti, 250 + i * 550, 60, x, y));
   }, 1900);
